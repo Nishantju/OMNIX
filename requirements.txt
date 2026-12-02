@@ -1,0 +1,12 @@
+streamlit
+numpy==2.2.6
+pandas==2.2.3
+plotly
+sqlalchemy==2.0.41
+psycopg[binary]
+python-dotenv
+scikit-learn
+scipy
+ortools
+folium
+streamlit-folium

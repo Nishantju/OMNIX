@@ -24,7 +24,20 @@ DATABASE_URL = os.getenv(
 )
 
 
-# Local presentation mode. Disabled by default.
-OMNIX_DEMO_MODE = os.getenv(
-    "OMNIX_DEMO_MODE", "false"
-).strip().lower() in ("1", "true", "yes", "on")
+# Demo mode configuration
+# Supports both local .env and Streamlit Cloud Secrets.
+
+try:
+    import streamlit as st
+    cloud_demo_mode = st.secrets.get("OMNIX_DEMO_MODE", "false")
+except Exception:
+    cloud_demo_mode = "false"
+
+demo_mode_value = os.getenv(
+    "OMNIX_DEMO_MODE",
+    cloud_demo_mode
+)
+
+OMNIX_DEMO_MODE = str(demo_mode_value).strip().lower() in (
+    "1", "true", "yes", "on"
+)

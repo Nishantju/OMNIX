@@ -11,6 +11,8 @@ from modules.authentication_ui import (
     render_logout
 )
 
+from services.demo_bootstrap import provision_demo_employee
+
 
 
 # ============================================================
@@ -135,25 +137,35 @@ div[data-testid="stMetric"] {
 # 3. EMPLOYEE AUTHENTICATION / DEMO MODE
 # ============================================================
 
-# LOCAL PRESENTATION MODE:
-# Uses the existing active administrator account.
-# Disable this mode before any public deployment.
+# PUBLIC DEMO MODE:
+# Uses a dedicated demo viewer account, never an administrator account.
 
 DEMO_MODE = OMNIX_DEMO_MODE
-DEMO_EMPLOYEE_ID = 1
 
 if DEMO_MODE:
-    st.session_state["omnix_employee_id"] = DEMO_EMPLOYEE_ID
+
+    @st.cache_resource
+    def get_demo_employee_id():
+        return provision_demo_employee()
+
+    try:
+        demo_employee_id = get_demo_employee_id()
+        st.session_state["omnix_employee_id"] = demo_employee_id
+
+    except Exception as error:
+        print(f"OMNIX demo initialization failed: {error}")
+        st.error(
+            "OMNIX demo database could not be initialized. "
+            "Please check the application logs."
+        )
+        st.stop()
 
 current_employee = get_current_employee()
 
 if current_employee is None:
 
     if DEMO_MODE:
-        st.error(
-            "Demo account could not be loaded. "
-            "Check that administrator employee ID 1 is active."
-        )
+        st.error("The OMNIX demo account could not be loaded.")
         st.stop()
 
     render_login()
